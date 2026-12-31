@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AndiChat</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;color:#fff;height:100dvh;overflow:hidden;background:radial-gradient(120% 60% at 50% 0%,#4a0e6e 0%,#22063d 45%,#12031f 100%)}
+.hidden{display:none!important}
+button{cursor:pointer;color:#fff}
+input,textarea{color:#fff}
+#welcome{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+.logoBox{width:170px;height:170px;border-radius:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(145deg,#2b0650,#16031f);border:2px solid #c026d3;box-shadow:0 0 34px #a21caf,0 0 70px rgba(217,70,239,.45);margin-bottom:30px}
+.logoBox .people{font-size:52px}
+.logoBox b{font-size:27px;background:linear-gradient(90deg,#f0abfc,#818cf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.logoBox small{letter-spacing:3px;font-size:9px;color:#e9d5ff}
+#welcome h1{margin:0 0 6px;font-size:29px}
+#welcome p{color:#d8b4fe;margin:4px 0 26px;line-height:1.5}
+.bigBtn{width:100%;max-width:340px;padding:16px;border:0;border-radius:28px;font-size:16px;font-weight:bold;margin:6px 0}
+.grad{background:linear-gradient(90deg,#d946ef,#6366f1);box-shadow:0 0 18px rgba(192,38,211,.6)}
+.link{background:none;border:0;color:#e9d5ff;margin-top:14px;font-size:15px}
+#login{height:100dvh;padding:22px;overflow:auto}
+.back{background:none;border:0;font-size:16px;color:#e9d5ff;padding:6px 0}
+#login .logoBox{width:110px;height:110px;border-radius:26px;margin:26px auto 20px}
+#login .logoBox .people{font-size:34px}
+#login .logoBox b{font-size:19px}
+#login h1{text-align:center;margin:0}
+#login p{text-align:center;color:#d8b4fe}
+#login label{display:block;margin:22px 0 8px;font-weight:bold}
+.field{width:100%;padding:15px;border-radius:14px;border:1px solid rgba(216,180,254,.35);background:rgba(59,7,100,.45);font-size:16px;outline:none}
+#app{display:flex;flex-direction:column;height:100dvh}
+.topBar{display:flex;align-items:center;gap:10px;padding:14px 16px 4px}
+.miniLogo{width:42px;height:42px;border-radius:12px;border:1.5px solid #c026d3;background:#2b0650;display:flex;align-items:center;justify-content:center;font-size:19px;box-shadow:0 0 12px rgba(192,38,211,.7)}
+.topBar b{font-size:18px;display:block;line-height:1.1}
+.topBar small{letter-spacing:2px;font-size:8px;color:#d8b4fe}
+.topIcons{margin-left:auto;display:flex;gap:8px}
+.topIcons button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(216,180,254,.3);background:rgba(88,28,135,.4);font-size:16px}
+#banner{margin:10px 16px 0;padding:11px 14px;border-radius:14px;background:linear-gradient(90deg,rgba(162,28,175,.55),rgba(79,70,229,.35));border:1px solid rgba(232,121,249,.45);display:flex;justify-content:space-between;font-size:14px}
+#banner button{background:none;border:0}
+h2.page{margin:14px 16px 2px;font-size:27px}
+.subPage{margin:0 16px 8px;color:#d8b4fe;font-size:14px}
+.search{margin:10px 16px;background:rgba(59,7,100,.5);border:1px solid rgba(216,180,254,.22);border-radius:26px;display:flex;align-items:center;padding:0 14px}
+.search input{flex:1;background:none;border:0;padding:13px 8px;outline:none;font-size:15px}
+#view{flex:1;overflow:auto;padding-bottom:16px}
+.menuCard{margin:9px 16px;padding:15px;border-radius:18px;display:flex;gap:14px;align-items:center;cursor:pointer;background:linear-gradient(90deg,rgba(126,34,206,.5),rgba(59,7,100,.35));border:1px solid rgba(232,121,249,.35)}
+.icBox{width:46px;height:46px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;background:linear-gradient(145deg,#d946ef,#7c3aed);box-shadow:0 0 14px rgba(217,70,239,.65)}
+.menuCard b{font-size:16px}
+.menuCard small{display:block;color:#e9d5ff;margin-top:2px;font-size:13px}
+.menuCard .chev{margin-left:auto;color:#e879f9;font-size:20px}
+.tag{background:#f472b6;color:#000;font-size:10px;font-weight:bold;border-radius:8px;padding:2px 6px}
+.row{display:flex;gap:13px;align-items:center;padding:12px 16px;cursor:pointer}
+.av{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:19px;flex-shrink:0;color:#fff}
+.nm{font-size:16px}
+.sub{color:#d8b4fe;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:60vw}
+.time{margin-left:auto;color:#c084fc;font-size:12px;text-align:right;flex-shrink:0}
+.badge{background:#e879f9;color:#000;border-radius:12px;padding:1px 7px;font-weight:bold;font-size:12px;display:inline-block;margin-top:3px}
+nav{display:flex;background:rgba(18,3,31,.92);border-top:1px solid rgba(216,180,254,.18);padding:8px 0 12px}
+nav button{flex:1;background:none;border:0;color:#d8b4fe;font-size:12px}
+nav .ic{display:block;font-size:20px;margin:0 auto 3px;padding:3px 16px;border-radius:16px;width:fit-content}
+nav button.on{color:#f0abfc}
+nav button.on .ic{background:linear-gradient(90deg,#d946ef,#6366f1);color:#fff;box-shadow:0 0 14px rgba(217,70,239,.7)}
+.card{margin:12px 16px;background:rgba(59,7,100,.45);border:1px solid rgba(216,180,254,.22);border-radius:18px;padding:16px}
+.card input,.card textarea{width:100%;padding:12px;margin:6px 0;border-radius:12px;border:1px solid rgba(216,180,254,.3);background:rgba(22,3,38,.7);font-size:15px;outline:none}
+.pillBtn{background:linear-gradient(90deg,#d946ef,#6366f1);border:0;border-radius:22px;padding:11px 20px;font-weight:bold}
+.empty{color:#c084fc;text-align:center;padding:34px 20px}
+.statusRow{display:flex;gap:18px;padding:14px 16px;overflow:auto}
+.st{text-align:center;font-size:13px;color:#e9d5ff}
+.st .av{margin:0 auto 6px;border:3px solid #e879f9}
+.three{display:flex;gap:10px;margin:4px 16px}
+.three button{flex:1;padding:16px 6px;border-radius:16px;border:1px solid rgba(232,121,249,.4);background:linear-gradient(160deg,rgba(162,28,175,.55),rgba(59,7,100,.4));font-size:15px}
+.three small{display:block;color:#e9d5ff;margin-top:3px;font-size:12px}
+.chips{display:flex;gap:8px;padding:6px 16px;overflow:auto}
+.chips button{white-space:nowrap;padding:9px 14px;border-radius:20px;border:1px solid rgba(232,121,249,.45);background:rgba(88,28,135,.45)}
+.voiceRow{display:flex;gap:22px;justify-content:center;margin:16px 0}
+.joinBtn{width:100%;padding:14px;border:0;border-radius:26px;font-weight:bold;font-size:15px;background:linear-gradient(90deg,#ec4899,#a855f7);box-shadow:0 0 18px rgba(236,72,153,.55)}
+#sheetWrap{position:fixed;inset:0;background:rgba(10,0,20,.65);display:flex;align-items:flex-end;z-index:30}
+#sheet{width:100%;max-height:86dvh;overflow:auto;background:linear-gradient(180deg,#3b0764,#1c0433);border-top:1px solid #c026d3;border-radius:24px 24px 0 0;padding:18px 0 26px}
+#sheet h3{margin:0 16px 12px;font-size:20px;display:flex;justify-content:space-between}
+#sheet h3 button{background:none;border:0;font-size:18px}
+#overlay{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,#4a0e6e 0%,#22063d 45%,#12031f 100%)}
+#overlayBody{flex:1;overflow:auto;padding-bottom:20px}
+.switch{margin-left:auto;width:50px;height:28px;border-radius:16px;border:0;background:#4c1d95;position:relative;flex-shrink:0}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:#2563eb}
+.switch.on::after{left:25px}
+#chatView{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:radial-gradient(120% 60% at 50% 0%,#4a0e6e 0%,#22063d 45%,#12031f 100%)}
+#chatHead{display:flex;align-items:center;gap:10px;padding:12px}
+#chatHead .av{width:42px;height:42px;font-size:17px}
+#chatHead small{color:#d8b4fe;display:block}
+#chatHead .hbtn{background:none;border:0;font-size:19px;padding:6px}
+#msgs{flex:1;overflow:auto;padding:14px}
+.dayTag{text-align:center;margin:6px 0 14px}
+.dayTag span{background:rgba(126,34,206,.55);padding:4px 14px;border-radius:12px;font-size:12px;font-weight:bold}
+.msg{max-width:80%;padding:10px 13px;margin:7px 0;border-radius:16px;background:rgba(59,7,100,.75);border:1px solid rgba(216,180,254,.2);width:fit-content;word-break:break-word;line-height:1.45}
+.msg small{display:block;color:#c084fc;font-size:11px;text-align:right;margin-top:3px}
+.msg img{max-width:220px;border-radius:10px;display:block}
+.me{background:linear-gradient(135deg,#a21caf,#6d28d9);margin-left:auto;border:0}
+.aiName{color:#f472b6;font-size:13px;font-weight:bold;margin-bottom:3px}
+.suggest{display:flex;gap:8px;padding:8px 12px;overflow:auto}
+.suggest button{white-space:nowrap;padding:9px 13px;border-radius:20px;border:1px solid rgba(232,121,249,.45);background:rgba(88,28,135,.5)}
+#send{display:flex;gap:7px;padding:10px;align-items:center}
+#send input[type=text]{flex:1;padding:14px;border-radius:26px;border:1px solid rgba(216,180,254,.3);background:rgba(59,7,100,.55);outline:none;font-size:15px}
+#send .round{width:48px;height:48px;border:0;border-radius:50%;background:rgba(88,28,135,.55);font-size:19px;flex-shrink:0}
+#send .go{background:linear-gradient(145deg,#ec4899,#a855f7);box-shadow:0 0 16px rgba(236,72,153,.6)}
+</style>
+</head>
+<body>
+<div id="welcome">
+  <div class="logoBox"><div class="people">👨‍👩‍👧</div><b>AndiChat</b><small>FAMILY &amp; FRIENDS</small></div>
+  <h1>Welcome to AndiChat</h1><b>Family &amp; Friends</b>
+  <p>Chat, share photos, and stay close to the people who matter most.</p>
+  <button class="bigBtn grad" onclick="showLogin('signup')">Sign up</button>
+  <button class="bigBtn grad" onclick="enterApp()">Continue</button>
+  <button class="link" onclick="showLogin('login')">I already have an account</button>
+</div>
+<div id="login" class="hidden">
+  <button class="back" onclick="showWelcome()">‹ Back</button>
+  <div class="logoBox"><div class="people">👨‍👩‍👧</div><b>AndiChat</b><small>FAMILY &amp; FRIENDS</small></div>
+  <h1 id="loginTitle">Welcome back</h1>
+  <p id="loginSub">Enter the username or phone number you signed up with.</p>
+  <label>Username or phone number</label>
+  <input class="field" id="username" placeholder="e.g. amina.bello">
+  <div style="height:18px"></div>
+  <button class="bigBtn grad" style="max-width:none" onclick="doLogin()">Continue to AndiChat</button>
+  <p><button class="link" onclick="showLogin('signup')">New here? <b style="color:#f472b6">Create an account</b></button></p>
+</div>
+<div id="app" class="hidden">
+  <div class="topBar">
+    <div class="miniLogo">👨‍👩‍👧</div>
+    <div><b>AndiChat</b><small>FAMILY &amp; FRIENDS</small></div>
+    <div class="topIcons">
+      <button onclick="openSettings()">⚙️</button>
+      <button onclick="tab('updates')">🔔</button>
+      <button onclick="tab('profile')" id="meIcon">U</button>
+    </div>
+  </div>
+  <div id="banner"><span id="bannerText">Welcome back, Usama.</span><button onclick="this.parentElement.remove()">✕</button></div>
+  <h2 class="page" id="pageTitle">Chats</h2>
+  <p class="subPage" id="pageSub"></p>
+  <div class="search" id="searchBox">🔍<input id="q" placeholder="Search family and friends" oninput="renderChats()"></div>
+  <div id="view"></div>
+  <nav>
+    <button id="nav-chats" class="on" onclick="tab('chats')"><span class="ic">💬</span>Chats</button>
+    <button id="nav-updates" onclick="tab('updates')"><span class="ic">◎</span>Updates</button>
+    <button id="nav-comm" onclick="tab('comm')"><span class="ic">👥</span>Communities</button>
+    <button id="nav-calls" onclick="tab('calls')"><span class="ic">📞</span>Calls</button>
+    <button id="nav-profile" onclick="tab('profile')"><span class="ic">👤</span>Profile</button>
+  </nav>
+</div>
+<div id="chatView" class="hidden">
+  <div id="chatHead">
+    <button class="hbtn" onclick="closeChat()">‹</button>
+    <div class="av" id="chatAv" onclick="openContactProfile()">A</div>
+    <div onclick="openContactProfile()"><b id="chatTitle"></b><small id="chatSub">online</small></div>
+    <span style="margin-left:auto"></span>
+    <button class="hbtn" onclick="makeCall(cur.id)">📞</button>
+    <button class="hbtn" onclick="toast('Video calls are coming soon')">🎥</button>
+    <button class="hbtn" onclick="clearChat()">🗑</button>
+  </div>
+  <div id="msgs"></div>
+  <div class="suggest hidden" id="suggest">
+    <button onclick="quickSend('Write a birthday message')">✍️ Write a birthday message</button>
+    <button onclick="quickSend('Translate to Hausa')">🌐 Translate to Hausa</button>
+    <button onclick="quickSend('Plan Sunday lunch')">🍲 Plan Sunday lunch</button>
+  </div>
+  <div id="send">
+    <input type="text" id="text" placeholder="Message" onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="round" onclick="document.getElementById('photo').click()">📎</button>
+    <input type="file" id="photo" accept="image/*" class="hidden" onchange="sendPhoto(this)">
+    <button class="round" onclick="document.getElementById('cam').click()">📷</button>
+    <input type="file" id="cam" accept="image/*" capture="environment" class="hidden" onchange="sendPhoto(this)">
+    <button class="round go" id="sendBtn" onclick="sendMsg()">🎤</button>
+  </div>
+</div>
+<div id="sheetWrap" class="hidden" onclick="if(event.target===this)closeSheet()"><div id="sheet"></div></div>
+<div id="overlay" class="hidden"><div id="overlayBody"></div></div><script>
+const $=id=>document.getElementById(id);
+const now=Date.now(),H=3600000,D=24*H;
+let db=JSON.parse(localStorage.getItem("andichat4")||"null")||{
+profile:{name:"Usama",username:"usama",about:"Family first. Available in the evenings."},
+chats:[
+{id:"ai",name:"Andi AI",user:"andi.ai",rel:"Your family assistant",color:"#7c3aed",unread:0,msgs:[{from:"them",text:"Hello! I am Andi AI ✨ How can I help you today?",t:now-2*H}]},
+{id:"self",name:"Message yourself",user:"you",rel:"You",color:"#db2777",unread:0,msgs:[{from:"them",text:"Save notes, reminders, and links for yourself",t:now-3*H}]},
+{id:"mama",name:"Mama",user:"mama.hauwa",rel:"Hauwa · Mother",color:"#ec4899",unread:2,msgs:[{from:"them",text:"Good. Call me when you get there.",t:now-5*H}]},
+{id:"aisha",name:"Aisha",user:"aisha",rel:"Sister · online",color:"#3b82f6",unread:3,msgs:[{from:"me",text:"Okay",t:now-9*H}]},
+{id:"ibrahim",name:"Ibrahim",user:"ibrahim",rel:"Brother · last seen 18 min ago",color:"#2563eb",unread:0,msgs:[{from:"them",text:"The road is clear so far. I will update you at the next stop.",t:now-D}]},
+{id:"fatima",name:"Fatima",user:"fatima",rel:"Sister",color:"#a855f7",unread:1,msgs:[{from:"them",text:"Look at the album — I added the naming ceremony pictures.",t:now-D-2*H}]},
+{id:"yusuf",name:"Yusuf",user:"yusuf",rel:"Brother",color:"#9333ea",unread:0,msgs:[{from:"me",text:"Nice house",t:now-D-5*H}]},
+{id:"maryam",name:"Maryam",user:"maryam",rel:"Cousin",color:"#c026d3",unread:0,msgs:[{from:"them",text:"Thank you for checking on me. I am feeling better now.",t:now-3*D}]},
+{id:"baba",name:"Baba",user:"baba.sani",rel:"Sani · Father",color:"#0891b2",unread:0,msgs:[]}
+],
+updates:[
+{name:"Aisha",text:"Morning at the university",when:"24 min ago",color:"#3b82f6"},
+{name:"Fatima",text:"Fresh chin chin for Sunday",when:"1 hr ago",color:"#a855f7"},
+{name:"Yusuf",text:"Match day. We won!",when:"2 hrs ago",color:"#9333ea"}
+],
+calls:[
+{name:"Mama",info:"Voice call · 8 min · Today, 6:40 AM",color:"#ec4899"},
+{name:"Ibrahim",info:"Voice call · 14 min · Yesterday, 7:12",color:"#2563eb"},
+{name:"Fatima",info:"Missed voice call · Yesterday, 4:03",color:"#a855f7"}
+],
+settings:{security:true,twoStep:true,lastSeen:true,photo:true,statusVis:true,receipts:true}
+};
+let cur=null,curTab="chats";
+const save=()=>localStorage.setItem("andichat4",JSON.stringify(db));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt=t=>new Date(t).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+const dayLabel=t=>{const d=(Date.now()-t)/D;return d<1?fmt(t):d<2?"Yesterday":new Date(t).toLocaleDateString([],{weekday:"long"});};
+const avHtml=(name,color,size)=>'<div class="av" style="background:'+color+(size?';width:'+size+'px;height:'+size+'px;font-size:'+(size*0.42)+'px':'')+'">'+esc(name[0])+'</div>';
+function toast(m){alert(m);}
+function showWelcome(){$("login").classList.add("hidden");$("welcome").classList.remove("hidden");}
+function showLogin(mode){
+$("welcome").classList.add("hidden");$("login").classList.remove("hidden");
+$("loginTitle").textContent=mode==="signup"?"Create your account":"Welcome back";
+$("loginSub").textContent=mode==="signup"?"Choose a username your family will recognise.":"Enter the username or phone number you signed up with.";
+}
+function doLogin(){
+const u=$("username").value.trim();
+if(u){db.profile.username=u.toLowerCase().replace(/\s+/g,".");db.profile.name=u[0].toUpperCase()+u.slice(1).split(/[.\s]/)[0];save();}
+enterApp();
+}
+function enterApp(){
+$("welcome").classList.add("hidden");$("login").classList.add("hidden");
+$("app").classList.remove("hidden");
+$("bannerText").textContent="Welcome back, "+db.profile.name+".";
+$("meIcon").textContent=db.profile.name[0];
+tab("chats");
+}
+function tab(t){
+curTab=t;
+["chats","updates","comm","calls","profile"].forEach(x=>$("nav-"+x).classList.toggle("on",x===t));
+$("searchBox").classList.toggle("hidden",t!=="chats");
+const meta={chats:["Chats",""],updates:["Updates","Status updates and channels."],comm:["Communities","Family, friends, and events in one place."],calls:["Calls",""],profile:["Profile","Your account and your people."]}[t];
+$("pageTitle").textContent=meta[0];$("pageSub").textContent=meta[1];
+({chats:renderChats,updates:renderUpdates,comm:renderComm,calls:renderCalls,profile:renderProfile})[t]();
+}
+function menuCard(icon,title,sub,onclick,tag){
+return '<div class="menuCard" onclick="'+onclick+'"><div class="icBox">'+icon+'</div><div><b>'+title+(tag?' <span class="tag">'+tag+'</span>':'')+'</b><small>'+sub+'</small></div><span class="chev">›</span></div>';
+}
+function renderChats(){
+const q=($("q").value||"").toLowerCase();
+const ai=db.chats[0],aiLast=ai.msgs[ai.msgs.length-1];
+let h=menuCard("✨","Andi AI",aiLast?esc(aiLast.text).slice(0,44)+"...":"Write, translate, summarize, and plan","openChat('ai')","AI");
+h+=menuCard("🔍","Search people","Find family and friends by name or @username","openSearchPeople()");
+h+=menuCard("👥","New group","Create a family group and add members","openNewGroup()");
+h+=menuCard("📣","New broadcast list","Send one message to many people at once","openBroadcast()");
+h+=menuCard("🗄","Archived","Archived chats will appear here","toast('No archived chats yet')");
+h+=menuCard("🔒","Locked chats","Chats you lock will appear here","toast('No locked chats yet')");
+h+=menuCard("⭐","Starred messages","Star a message to keep it here","toast('No starred messages yet')");
+db.chats.slice(1).filter(c=>c.name.toLowerCase().includes(q)).forEach(c=>{
+const last=c.msgs[c.msgs.length-1];
+h+='<div class="row" onclick="openChat(\''+c.id+'\')">'+avHtml(c.name,c.color)+'<div><div class="nm">'+esc(c.name)+(c.id==="self"?' <span class="tag">YOU</span>':'')+'</div><div class="sub">'+(last?(last.from==="me"?"You: ":"")+(last.img?"📷 Photo":esc(last.text)):"Tap to chat")+'</div></div><div class="time">'+(last?dayLabel(last.t):"")+(c.unread?'<br><span class="badge">'+c.unread+'</span>':"")+'</div></div>';
+});
+$("view").innerHTML=h;
+}
+function openSheet(html){$("sheet").innerHTML=html;$("sheetWrap").classList.remove("hidden");}
+function closeSheet(){$("sheetWrap").classList.add("hidden");}
+function sheetHead(t){return '<h3>'+t+'<button onclick="closeSheet()">✕</button></h3>';}
+function memberRows(action){
+return db.chats.slice(2).map(c=>'<div class="row" onclick="'+action+'(\''+c.id+'\')">'+avHtml(c.name,c.color)+'<div><div class="nm">'+esc(c.name)+'</div><div class="sub">@'+esc(c.user)+' · '+esc(c.rel)+'</div></div><span style="margin-left:auto;color:#e879f9;font-size:20px">+</span></div>').join("");
+}
+function toastMember(id){toast(db.chats.find(c=>c.id===id).name+" added");}
+function openNewGroup(){
+openSheet(sheetHead("New group")+'<div class="card"><label><b>Group name</b></label><input id="groupName" placeholder="e.g. Sunday Lunch Crew"><button class="pillBtn" onclick="createGroup()">Create group</button></div><p class="subPage">Add members</p>'+memberRows("toastMember"));
+}
+function createGroup(){
+const name=$("groupName").value.trim();
+if(!name)return toast("Please enter a group name first");
+const id="g"+Date.now();
+db.chats.splice(2,0,{id:id,name:name,user:"group",rel:"Group",color:"#9333ea",unread:0,msgs:[]});
+save();closeSheet();openChat(id);
+}
+function openBroadcast(){
+openSheet(sheetHead("New broadcast list")+'<p class="subPage">Send one message and each recipient gets it in their own chat with you.</p><div class="card"><label><b>List name</b></label><input id="bcName" placeholder="e.g. Sunday Lunch Updates"><input id="bcText" placeholder="Message to send"><button class="pillBtn" onclick="sendBroadcast()">Send to all</button></div><p class="subPage">Choose recipients</p>'+memberRows("toastMember"));
+}
+function sendBroadcast(){
+const text=$("bcText").value.trim();
+if(!text)return toast("Please write a message first");
+db.chats.slice(2).forEach(c=>c.msgs.push({from:"me",text:text,t:Date.now()}));
+save();closeSheet();renderChats();toast("Message sent to everyone");
+}
+function openOverlay(html){$("overlayBody").innerHTML=html;$("overlay").classList.remove("hidden");}
+function closeOverlay(){$("overlay").classList.add("hidden");}
+function overlayHead(title,sub){
+return '<div class="topBar"><div class="miniLogo">👨‍👩‍👧</div><div><b>AndiChat</b><small>FAMILY &amp; FRIENDS</small></div></div><h2 class="page">'+title+'</h2>'+(sub?'<p class="subPage">'+sub+'</p>':"");
+}
+function openSearchPeople(){
+closeSheet();
+openOverlay(overlayHead("Search people","Find family and friends by name or username.")+'<p style="margin:8px 16px"><button class="back" onclick="closeOverlay()">‹ Back to chats</button></p><div class="card"><b>Add a new contact</b><input id="ncName" placeholder="Full name, e.g. Auntie Zainab"><button class="pillBtn" onclick="addContact()">+ Add</button></div><div class="search">🔍<input placeholder="Search by name or @username" oninput="filterPeople(this.value)"></div><div id="peopleList">'+peopleRows("")+'</div>');
+}
+function peopleRows(q){
+return db.chats.slice(2).filter(c=>(c.name+c.user).toLowerCase().includes(q.toLowerCase())).map(c=>'<div class="row">'+avHtml(c.name,c.color)+'<div><div class="nm">'+esc(c.name)+'</div><div class="sub">@'+esc(c.user)+'<br>'+esc(c.rel)+'</div></div><button class="pillBtn" style="margin-left:auto" onclick="closeOverlay();openChat(\''+c.id+'\')">💬 Chat</button></div>').join("");
+}
+function filterPeople(q){$("peopleList").innerHTML=peopleRows(q);}
+function addContact(){
+const name=$("ncName").value.trim();
+if(!name)return;
+db.chats.push({id:"c"+Date.now(),name:name,user:name.toLowerCase().replace(/\s+/g,"."),rel:"Contact",color:"#c026d3",unread:0,msgs:[]});
+save();openSearchPeople();toast(name+" added");
+}function openChat(id){
+cur=db.chats.find(c=>c.id===id);
+cur.unread=0;save();
+$("chatTitle").textContent=cur.name;
+$("chatAv").textContent=cur.name[0];
+$("chatAv").style.background=cur.color;
+$("chatSub").textContent=id==="ai"?"Your family assistant":cur.rel;
+$("suggest").classList.toggle("hidden",id!=="ai");
+$("chatView").classList.remove("hidden");
+renderMsgs();
+}
+function closeChat(){$("chatView").classList.add("hidden");tab(curTab);}
+function clearChat(){
+if(confirm("Delete all messages with "+cur.name+"?")){cur.msgs=[];save();renderMsgs();}
+}
+function renderMsgs(){
+$("msgs").innerHTML='<div class="dayTag"><span>TODAY</span></div>'+(cur.msgs.length?cur.msgs.map((m,i)=>'<div class="msg'+(m.from==="me"?" me":"")+'" onclick="delMsg('+i+')">'+(cur.id==="ai"&&m.from!=="me"?'<div class="aiName">✨ Andi AI</div>':"")+(m.img?'<img src="'+m.img+'">':esc(m.text))+'<small>'+fmt(m.t)+(m.from==="me"?" ✓✓":"")+'</small></div>').join(""):'<div class="empty">No messages yet. Say hello!</div>');
+$("msgs").scrollTop=$("msgs").scrollHeight;
+}
+function delMsg(i){if(confirm("Delete this message?")){cur.msgs.splice(i,1);save();renderMsgs();}}
+function quickSend(t){$("text").value=t;sendMsg();}
+function sendMsg(){
+const text=$("text").value.trim();
+if(!text)return toast("Voice notes are coming soon");
+$("text").value="";$("sendBtn").textContent="🎤";
+cur.msgs.push({from:"me",text:text,t:Date.now()});
+save();renderMsgs();
+if(cur.id==="ai"){
+$("chatSub").textContent="typing...";
+setTimeout(()=>{
+$("chatSub").textContent="Your family assistant";
+cur.msgs.push({from:"them",text:aiReply(text),t:Date.now()});
+save();renderMsgs();
+},1200);
+}else if(cur.id!=="self"){
+$("chatSub").textContent="typing...";
+setTimeout(()=>{
+$("chatSub").textContent="online";
+cur.msgs.push({from:"them",text:"Okay, I have seen it. I will reply to you shortly.",t:Date.now()});
+save();renderMsgs();
+},1800);
+}
+}
+$("text").addEventListener("input",e=>{$("sendBtn").textContent=e.target.value.trim()?"➤":"🎤";});
+function sendPhoto(input){
+const file=input.files[0];if(!file)return;
+const r=new FileReader();
+r.onload=e=>{cur.msgs.push({from:"me",img:e.target.result,t:Date.now()});save();renderMsgs();};
+r.readAsDataURL(file);input.value="";
+}
+function aiReply(t){
+const s=t.toLowerCase(),name=db.profile.name;
+if(s.includes("birthday"))return "Here is a birthday message: \"Happy birthday! Wishing you many more years of health, happiness, and blessings. 🎉\" Would you like me to add the person's name?";
+if(s.includes("hausa")||s.includes("translate"))return "Send me the sentence you want translated to Hausa, and I will translate it for you right away.";
+if(s.includes("lunch")||s.includes("sunday"))return "Sunday lunch plan: rice tuwo with taushe soup, meat, and zobo drink. Invite Mama, Fatima, and Yusuf. Would you like me to write the invitation message?";
+if(s.includes("hello")||s.includes("hi")||s.includes("hey"))return "Hello, "+name+"! 👋 Great to see you. How can I help today — write a message, translate something to Hausa, plan Sunday lunch, or summarize your chats?";
+if(s.includes("thank"))return "You are welcome, "+name+"! I am here whenever you need me. 💜";
+if(s.includes("time"))return "The time now is "+fmt(Date.now())+".";
+if(s.includes("date")||s.includes("today"))return "Today is "+new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".";
+if(s.includes("your name"))return "My name is Andi AI, your AndiChat family assistant.";
+return "I hear you, "+name+". I can help you write a message, translate to Hausa, plan Sunday lunch, or summarize your chats. Which one would you like?";
+}
+function openContactProfile(){
+if(!cur||cur.id==="ai"||cur.id==="self")return;
+openOverlay('<p style="margin:14px 16px 0"><button class="back" onclick="closeOverlay()">‹ Profile</button></p><div style="text-align:center;padding:18px"><div class="av" style="width:110px;height:110px;font-size:46px;margin:0 auto;background:'+cur.color+'">'+esc(cur.name[0])+'</div><h2 style="margin:14px 0 2px">'+esc(cur.name)+'</h2><div style="color:#d8b4fe">@'+esc(cur.user)+'<br>'+esc(cur.rel)+'</div></div><div style="display:flex;gap:10px;margin:0 16px"><button class="pillBtn" style="flex:1" onclick="closeOverlay();makeCall(\''+cur.id+'\')">📞 Voice call</button><button class="pillBtn" style="flex:1" onclick="toast(\'Video calls are coming soon\')">🎥 Video call</button></div>'+menuCard("🔕","Mute notifications","Get alerts for new messages","toast('Notifications muted for '+cur.name)")+menuCard("⏳","Disappearing messages","New messages disappear after: Off","toast('Off · 24 hours · 7 days · 90 days')")+menuCard("🔒","Chat lock","Move this chat to Locked chats","toast('Chat locked')")+menuCard("🚫","Block "+esc(cur.name),"","toast('"+esc(cur.name)+" blocked')"));
+}
+function renderUpdates(){
+let h='<div class="statusRow"><div class="st" onclick="addStatus()">'+avHtml(db.profile.name,"#a855f7",56)+'My status</div>';
+db.updates.forEach(u=>{h+='<div class="st">'+avHtml(u.name,u.color,56)+esc(u.name)+'</div>';});
+h+='</div><div class="three"><button onclick="addStatus()">T<br><b>Text</b><small>Words in color</small></button><button onclick="toast(\'Photo status is coming soon\')">🖼<br><b>Photo</b><small>Share a moment</small></button><button onclick="toast(\'Music status is coming soon\')">🎵<br><b>Music</b><small>Share a song</small></button></div>';
+h+='<h3 style="margin:18px 16px 6px">Recent updates</h3>';
+h+=db.updates.map(u=>'<div class="row">'+avHtml(u.name,u.color)+'<div><div class="nm">'+esc(u.name)+'</div><div class="sub">'+esc(u.text)+' · '+esc(u.when)+'</div></div></div>').join("");
+$("view").innerHTML=h;
+}
+function addStatus(){
+const text=prompt("What is happening?");
+if(!text)return;
+db.updates.unshift({name:db.profile.name,text:text,when:"Just now",color:"#a855f7"});
+save();renderUpdates();
+}
+function renderComm(){
+$("view").innerHTML='<div class="chips"><button>📣 Announcements</button><button>🖼 Shared Album</button><button>📍 Live Location</button></div><p class="subPage" style="margin-top:10px">Communities bring related groups together. Tap a community to open its announcement chat.</p><div class="card"><div style="display:flex;gap:12px;align-items:center">'+avHtml("Family","#db2777")+'<div><b style="font-size:17px">Family</b><div class="sub">26 members<br>Our whole family in one community.</div></div><span class="tag" style="margin-left:auto">Joined</span></div></div>'+menuCard("📣","Family announcements","Announcement group · 24 members","openChat('mama')")+menuCard("🍲","Sunday lunch","Subgroup · 12 members","openChat('fatima')")+menuCard("🎂","Birthdays","Subgroup · 18 members","openChat('aisha')")+'<div class="card"><div style="display:flex;gap:12px;align-items:center">'+avHtml("Friends","#7c3aed")+'<div><b style="font-size:17px">Friends</b><div class="sub">16 members<br>Close friends, plans, and weekend catch-ups.</div></div><button class="pillBtn" style="margin-left:auto" onclick="toast(\'You joined the Friends community\')">Join</button></div></div>'+menuCard("📣","Friends announcements","","openChat('yusuf')");
+}
+function renderCalls(){
+const people=[["Aisha","#3b82f6","Speaking"],["Fatima","#a855f7","Listening"],["Yusuf","#9333ea","Listening"]];
+let h='<div class="card"><small style="letter-spacing:2px;color:#e9d5ff">🎧 VOICE ROOMS</small><h3 style="margin:6px 0">Family Voice Room</h3><p style="color:#e9d5ff;margin:0">Always open. Drop in for a casual chat, like sitting in the living room.</p><div class="voiceRow">'+people.map(p=>'<div class="st">'+avHtml(p[0],p[1],62)+p[0]+'<br><small>'+p[2]+'</small></div>').join("")+'</div><button class="joinBtn" onclick="toast(\'You joined the Family Voice Room 🎧\')">🎤 Join voice room</button></div>';
+h+='<h3 style="margin:18px 16px 6px">Recent calls</h3>';
+h+=db.calls.map(c=>'<div class="row">'+avHtml(c.name,c.color)+'<div><div class="nm">'+esc(c.name)+'</div><div class="sub">'+esc(c.info)+'</div></div><span style="margin-left:auto;font-size:19px">📞 🎥</span></div>').join("");
+$("view").innerHTML=h;
+}
+function makeCall(id){
+const c=db.chats.find(x=>x.id===id);
+db.calls.unshift({name:c.name,info:"Voice call · Just now",color:c.color});
+save();toast("Calling "+c.name+"... 📞");
+if(curTab==="calls")renderCalls();
+}
+function renderProfile(){
+$("view").innerHTML='<div class="card"><div style="display:flex;gap:14px;align-items:center">'+avHtml(db.profile.name,"#a855f7",64)+'<div><b style="font-size:20px">'+esc(db.profile.name)+'</b><div class="sub">@ '+esc(db.profile.username)+'</div></div><button class="pillBtn" style="margin-left:auto" onclick="toast(\'Changing your profile photo is coming soon\')">Change</button></div><p style="color:#e9d5ff"><b>About</b><br>Tell your family and friends a little about yourself.</p><label>Display name</label><input id="pName" value="'+esc(db.profile.name)+'"><label>About</label><input id="pAbout" value="'+esc(db.profile.about)+'" placeholder="e.g. Family first. Available in the evenings."><button class="pillBtn" onclick="saveProfile()">Save profile</button></div>'+menuCard("⚙️","Settings","Notifications, privacy, and dark or light mode","openSettings()")+menuCard("💳","Payments","Balance ₦50,000 · Simulated prototype","toast('Balance: ₦50,000 (simulated)')");
+}
+function saveProfile(){
+db.profile.name=$("pName").value.trim()||db.profile.name;
+db.profile.about=$("pAbout").value;
+save();$("meIcon").textContent=db.profile.name[0];
+toast("Profile saved");renderProfile();
+}
+function openSettings(){
+openOverlay(overlayHead("Settings","Your account, chats, and app preferences.")+'<p style="margin:8px 16px"><button class="back" onclick="closeOverlay()">‹ Back</button></p><div class="row" onclick="closeOverlay();tab(\'profile\')">'+avHtml(db.profile.name,"#a855f7")+'<div><div class="nm">'+esc(db.profile.name)+'</div><div class="sub">@'+esc(db.profile.username)+'<br>Tap to edit your profile</div></div><span style="margin-left:auto;color:#e879f9">›</span></div>'+menuCard("💎","Subscriptions","Explore premium benefits","toast('AndiChat Premium is coming soon')")+menuCard("💳","Payments","Balance ₦50,000 · Simulated","toast('Balance: ₦50,000 (simulated)')")+menuCard("💻","Linked devices","Use AndiChat on other devices","toast('No linked devices yet')")+menuCard("🛡","Account","Security notifications, change number","openAccount()")+menuCard("🔐","Privacy","Blocked accounts, disappearing messages","openPrivacy()")+menuCard("📋","Lists","Manage people and groups","toast('Lists are coming soon')")+menuCard("💬","Chats","Chat history, backup","toast('Backup is coming soon')")+menuCard("🔔","Notifications","Message, group and call tones","toast('Notification settings are coming soon')")+menuCard("🎨","Appearance","Theme, wallpaper, and app theme","toast('You are using the purple neon theme 💜')")+menuCard("🌐","App language","English (device language)","toast('More languages are coming soon')")+menuCard("❓","Help and feedback","Help Center, contact us, privacy policy","toast('Help is coming soon')")+menuCard("✉️","Invite a friend","Invite family and friends to AndiChat","toast('Invite your friends to AndiChat')"));
+}
+function toggleRow(key,title,sub){
+return '<div class="row"><div><div class="nm">'+title+'</div><div class="sub" style="max-width:70vw;white-space:normal">'+sub+'</div></div><button class="switch'+(db.settings[key]?" on":"")+'" onclick="flipSetting(\''+key+'\',this)"></button></div>';
+}
+function flipSetting(key,btn){
+db.settings[key]=!db.settings[key];save();
+btn.classList.toggle("on",db.settings[key]);
+}
+function openAccount(){
+openOverlay(overlayHead("Account","")+'<p style="margin:8px 16px"><button class="back" onclick="openSettings()">‹ Back to Settings</button></p><div class="card"><h3 style="margin-top:0">Account</h3>'+toggleRow("security","Security notifications","Get notified when a contact's security code changes.")+toggleRow("twoStep","Two-step verification reminders","Remind me to review my account security.")+'<p><b>Change number</b><br><span class="sub">Current number: Not set</span></p><input id="newNum" placeholder="New phone number"><button class="pillBtn" onclick="toast(\'Number changed\')">Change number</button></div>');
+}
+function openPrivacy(){
+openOverlay(overlayHead("Privacy","")+'<p style="margin:8px 16px"><button class="back" onclick="openSettings()">‹ Back to Settings</button></p><div class="card"><h3 style="margin-top:0">Privacy</h3>'+toggleRow("lastSeen","Show last seen","Let family and friends see when you were last active.")+toggleRow("photo","Show profile photo","Let family and friends see your profile photo.")+toggleRow("statusVis","Status visibility","Let family and friends see your status updates.")+toggleRow("receipts","Read receipts","Show double check marks on messages you send.")+'</div><div class="card"><b>Disappearing messages</b><p class="sub">New messages disappear after the time you choose.</p>'+["Off","24 hours","7 days","90 days"].map(o=>'<div class="row" onclick="toast(\'Disappearing messages: '+o+'\')"><div class="nm">'+o+'</div></div>').join("")+'</div><div class="card"><b>Blocked accounts</b><p class="sub">No one is blocked. Blocked people will not appear in your Chats list.</p></div>');
+}
+</script>
+</body>
+</html>
