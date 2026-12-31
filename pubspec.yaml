@@ -1,7 +1,8 @@
+
 name: andichat
-description: AndiChat - family messaging with Andi AI.
+description: AndiChat
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -10,6 +11,9 @@ dependencies:
   flutter:
     sdk: flutter
   cupertino_icons: ^1.0.6
+  webview_flutter: ^4.10.0
 
 flutter:
   uses-material-design: true
+  assets:
+    - index.html
